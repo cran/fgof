@@ -1,15 +1,28 @@
 Package: fgof
 Type: Package
-Title: Fast Goodness-of-fit Test
-Version: 0.2-1
-Date: 2012-05-23
-Author: Ivan Kojadinovic and Jun Yan
-Maintainer: Jun Yan <jun.yan@uconn.edu>
-Depends: mvtnorm, numDeriv
+Title: Fast Goodness-of-Fit Test
+Version: 0.3-0
+Date: 2026-11-18
+Authors@R: c(
+    person(given = "Ivan", family = "Kojadinovic", role = "aut"),
+    person(given = "Jun", family = "Yan", role = c("aut", "cre"),
+           email = "jun.yan@uconn.edu"))
+Imports: mvtnorm, numDeriv
+Suggests: testthat (>= 3.0.0), roxygen2
+Config/testthat/edition: 3
+Config/roxygen2/version: 8.0.0
 Description: Goodness-of-fit test with multiplier or parametric
-        bootstrap.
+        bootstrap for continuous distributions with estimated parameters.
+        Implements the procedures of Kojadinovic and Yan (2012)
+        <doi:10.1002/cjs.11135>.
 License: GPL (>= 3)
-LazyLoad: yes
-Packaged: 2012-05-23 19:17:51 UTC; jyan
+Encoding: UTF-8
+URL: https://github.com/jun-yan/fgof
+BugReports: https://github.com/jun-yan/fgof/issues
+NeedsCompilation: no
+Packaged: 2026-11-22 12:42:34 UTC; junyan
+Author: Ivan Kojadinovic [aut],
+  Jun Yan [aut, cre]
+Maintainer: Jun Yan <jun.yan@uconn.edu>
 Repository: CRAN
-Date/Publication: 2012-05-25 06:53:15
+Date/Publication: 2026-11-24 17:10:02 UTC
