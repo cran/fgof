@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.10.18">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="author" content="Ivan Kojadinovic">
+<meta name="author" content="Jun Yan">
+
+<title>Univariate goodness-of-fit tests with the multiplier bootstrap</title>
+<style>
+
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+width: 0.8em;
+margin: 0 0.8em 0.2em -1em;  vertical-align: middle;
+}
+
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+{ counter-reset: source-line 0; }
+pre.numberSource code > span
+{ position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+{ content: counter(source-line);
+position: relative; left: -1em; text-align: right; vertical-align: baseline;
+border: none; display: inline-block;
+-webkit-touch-callout: none; -webkit-user-select: none;
+-khtml-user-select: none; -moz-user-select: none;
+-ms-user-select: none; user-select: none;
+padding: 0 4px; width: 4em;
+}
+pre.numberSource { margin-left: 3em; padding-left: 4px; }
+div.sourceCode
+{ }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+
+div.csl-bib-body { }
+div.csl-entry {
+clear: both;
+}
+.hanging-indent div.csl-entry {
+margin-left:2em;
+text-indent:-2em;
+}
+div.csl-left-margin {
+min-width:2em;
+float:left;
+}
+div.csl-right-inline {
+margin-left:2em;
+padding-left:1em;
+}
+div.csl-indent {
+margin-left: 2em;
+}</style>
+
+
+
+
+<style type="text/css">body {
+background-color: #fff;
+margin: 1em auto;
+max-width: 700px;
+overflow: visible;
+padding-left: 2em;
+padding-right: 2em;
+font-family: "Open Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+font-size: 14px;
+line-height: 1.35;
+}
+table {
+margin: 1em auto;
+border-width: 1px;
+border-color: #DDDDDD;
+border-style: outset;
+border-collapse: collapse;
+}
+table th {
+border-width: 2px;
+padding: 5px;
+border-style: inset;
+}
+table td {
+border-width: 1px;
+border-style: inset;
+line-height: 18px;
+padding: 5px 5px;
+}
+table, table th, table td {
+border-left-style: none;
+border-right-style: none;
+}
+table thead, table tr.even {
+background-color: #f7f7f7;
+}
+p {
+margin: 0.5em 0;
+}
+blockquote {
+background-color: #f6f6f6;
+padding: 0.25em 0.75em;
+}
+hr {
+border-style: solid;
+border: none;
+border-top: 1px solid #777;
+margin: 28px 0;
+}
+dl {
+margin-left: 0;
+}
+dl dd {
+margin-bottom: 13px;
+margin-left: 13px;
+}
+dl dt {
+font-weight: bold;
+}
+ul {
+margin-top: 0;
+}
+ul li {
+list-style: circle outside;
+}
+ul ul {
+margin-bottom: 0;
+}
+pre, code {
+background-color: #f7f7f7;
+border-radius: 3px;
+color: #333;
+white-space: pre-wrap; 
+}
+pre {
+border-radius: 3px;
+margin: 5px 0px 10px 0px;
+padding: 10px;
+}
+pre:not([class]) {
+background-color: #f7f7f7;
+}
+code {
+font-family: Consolas, Monaco, 'Courier New', monospace;
+font-size: 85%;
+}
+p > code, li > code {
+padding: 2px 0px;
+}
+div.figure {
+text-align: center;
+}
+img {
+background-color: #FFFFFF;
+padding: 2px;
+border: 1px solid #DDDDDD;
+border-radius: 3px;
+border: 1px solid #CCCCCC;
+margin: 0 5px;
+}
+h1 {
+margin-top: 0;
+font-size: 35px;
+line-height: 40px;
+}
+h2 {
+border-bottom: 4px solid #f7f7f7;
+padding-top: 10px;
+padding-bottom: 2px;
+font-size: 145%;
+}
+h3 {
+border-bottom: 2px solid #f7f7f7;
+padding-top: 10px;
+font-size: 120%;
+}
+h4 {
+border-bottom: 1px solid #f7f7f7;
+margin-left: 8px;
+font-size: 105%;
+}
+h5, h6 {
+border-bottom: 1px solid #ccc;
+font-size: 105%;
+}
+a {
+color: #0033dd;
+text-decoration: none;
+}
+a:hover {
+color: #6666ff; }
+a:visited {
+color: #800080; }
+a:visited:hover {
+color: #BB00BB; }
+a[href^="http:"] {
+text-decoration: underline; }
+a[href^="https:"] {
+text-decoration: underline; }
+</style>
+</head>
+
+<body>
+
+
+<header id="title-block-header">
+<h1 class="title">Univariate goodness-of-fit tests with the multiplier bootstrap</h1>
+<p class="author">Ivan Kojadinovic</p>
+<p class="author">Jun Yan</p>
+
+</header>
+
+
+<p>The <code>fgof</code> package provides goodness-of-fit tests for continuous distributions with parameters estimated from the data. Its <code>gof.test()</code> function compares the empirical cumulative distribution function (CDF) with the fitted CDF. It uses the multiplier bootstrap by default (<code>simulation = &quot;mult&quot;</code>) and also supports the parametric bootstrap (<code>simulation = &quot;pb&quot;</code>) <span class="citation" data-cites="kojadinovic2012goodness">(Kojadinovic and Yan 2012)</span>.</p>
+<p>The usual one-sample p-value from <code>stats::ks.test()</code> assumes a fully specified null distribution. Estimating its parameters from the same data changes the null distribution of the statistic and invalidates that p-value <span class="citation" data-cites="zeimbekakis2024misuses">(Zeimbekakis et al. 2024)</span>.</p>
+<p>In this vignette, we test whether independent, positive observations follow a lognormal distribution with unknown log-scale mean and standard deviation. We use the multiplier bootstrap first, then compare it with the parametric bootstrap.</p>
+<h2 id="simulate-a-lognormal-sample">Simulate a lognormal sample</h2>
+<p>We generate 100 independent observations with <code>meanlog = 1</code> and <code>sdlog = 0.5</code>. These values determine the simulation. For the test, we estimate both parameters from the sample. The sample mean and standard deviation of <code>log(x)</code> provide starting values for maximum likelihood.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(fgof)</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">123</span>)</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>x <span class="ot">&lt;-</span> <span class="fu">rlnorm</span>(<span class="dv">100</span>, <span class="at">meanlog =</span> <span class="dv">1</span>, <span class="at">sdlog =</span> <span class="fl">0.5</span>)</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>start <span class="ot">&lt;-</span> <span class="fu">list</span>(<span class="at">meanlog =</span> <span class="fu">mean</span>(<span class="fu">log</span>(x)), <span class="at">sdlog =</span> <span class="fu">sd</span>(<span class="fu">log</span>(x)))</span></code></pre></div>
+</div>
+<h2 id="run-the-default-multiplier-test">Run the default multiplier test</h2>
+<p>Use <code>distr = &quot;lnorm&quot;</code> to select the lognormal model. The names in <code>start</code> match the parameters of <code>dlnorm()</code>. Set <code>nsim = 199</code> to generate 199 bootstrap replicates for this example. The multiplier bootstrap uses derivatives of the fitted CDF and log-density to account for parameter estimation. This call uses numerical differentiation because we omit the derivative callbacks.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">456</span>)</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>fit_mult <span class="ot">&lt;-</span> <span class="fu">gof.test</span>(x, <span class="st">&quot;lnorm&quot;</span>, <span class="at">nsim =</span> <span class="dv">199</span>, <span class="at">start =</span> start)</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>fit_mult<span class="sc">$</span>estimate</span></code></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>  meanlog     sdlog 
+1.0451834 0.4540679 </code></pre>
+</div>
+<div class="sourceCode cell-code" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="fu">rbind</span>(<span class="at">statistic =</span> fit_mult<span class="sc">$</span>statistic, <span class="at">p.value =</span> fit_mult<span class="sc">$</span>p.value)</span></code></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>                  ks        cvm       ksa       cvma
+statistic 0.05775356 0.02751612 0.0587171 0.03378322
+p.value   0.42750000 0.85250000 0.4075000 0.74250000</code></pre>
+</div>
+</div>
+<p><code>estimate</code> contains the fitted log-scale mean and standard deviation. The table shows the observed statistics and their bootstrap p-values. Each statistic compares the empirical and fitted CDFs at a set of points.</p>
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Discrepancy</th>
+<th style="text-align: center;">Quantile grid</th>
+<th style="text-align: center;">Observed values</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Largest absolute difference (Kolmogorov–Smirnov)</td>
+<td style="text-align: center;"><code>ks</code></td>
+<td style="text-align: center;"><code>ksa</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Squared differences (Cramér–von Mises)</td>
+<td style="text-align: center;"><code>cvm</code></td>
+<td style="text-align: center;"><code>cvma</code></td>
+</tr>
+</tbody>
+</table>
+<p>For example, the observation-based Kolmogorov–Smirnov p-value is about 0.41. At the 5% level, this test gives insufficient evidence against the lognormal model. Use <code>gridStat = FALSE</code> to compute only the observation-based statistics.</p>
+<h2 id="generate-analytical-derivatives-with-statsderiv">Generate analytical derivatives with <code>stats::deriv()</code></h2>
+<p>For a positive observation <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math>, write <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>z</mi><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mrow><mi mathvariant="normal">log</mi><mo>⁡</mo></mrow><mi>x</mi><mo>−</mo><mi>μ</mi><mo stretchy="false" form="postfix">)</mo><mi>/</mi><mi>σ</mi></mrow><annotation encoding="application/x-tex">z = (\log x - \mu)/\sigma</annotation></semantics></math>, where <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>μ</mi><annotation encoding="application/x-tex">\mu</annotation></semantics></math> and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>σ</mi><annotation encoding="application/x-tex">\sigma</annotation></semantics></math> are <code>meanlog</code> and <code>sdlog</code>. The CDF is <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Φ</mi><mo stretchy="false" form="prefix">(</mo><mi>z</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\Phi(z)</annotation></semantics></math>, where <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="normal">Φ</mi><annotation encoding="application/x-tex">\Phi</annotation></semantics></math> is the standard normal CDF. The log-density is <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><msup><mi>z</mi><mn>2</mn></msup><mi>/</mi><mn>2</mn><mo>−</mo><mrow><mi mathvariant="normal">log</mi><mo>⁡</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>σ</mi><mo stretchy="false" form="postfix">)</mo><mo>−</mo><mrow><mi mathvariant="normal">log</mi><mo>⁡</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>−</mo><mrow><mi mathvariant="normal">log</mi><mo>⁡</mo></mrow><mo stretchy="false" form="prefix">(</mo><mn>2</mn><mi>π</mi><mo stretchy="false" form="postfix">)</mo><mi>/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">-z^2/2 - \log(\sigma) - \log(x) - \log(2\pi)/2</annotation></semantics></math>.</p>
+<p>R’s <code>stats::deriv()</code> generates code that evaluates each expression and its analytical gradient by applying derivative rules to the expression. The callbacks extract the gradient matrix, with one row per evaluation point and columns in parameter order. <a href="https://stat.ethz.ch/R-manual/R-devel/library/stats/html/deriv.html">Documentation for <code>stats::deriv()</code></a></p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>parameters <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">&quot;meanlog&quot;</span>, <span class="st">&quot;sdlog&quot;</span>)</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>cdf_with_gradient <span class="ot">&lt;-</span> stats<span class="sc">::</span><span class="fu">deriv</span>(</span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>  <span class="sc">~</span> <span class="fu">pnorm</span>((<span class="fu">log</span>(x) <span class="sc">-</span> meanlog) <span class="sc">/</span> sdlog),</span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>  parameters, <span class="at">function.arg =</span> <span class="fu">c</span>(<span class="st">&quot;x&quot;</span>, parameters)</span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>log_density_with_gradient <span class="ot">&lt;-</span> stats<span class="sc">::</span><span class="fu">deriv</span>(</span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>  <span class="sc">~</span> <span class="sc">-</span>((<span class="fu">log</span>(x) <span class="sc">-</span> meanlog) <span class="sc">/</span> sdlog)<span class="sc">^</span><span class="dv">2</span> <span class="sc">/</span> <span class="dv">2</span> <span class="sc">-</span> <span class="fu">log</span>(sdlog) <span class="sc">-</span> <span class="fu">log</span>(x) <span class="sc">-</span></span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a>    <span class="fu">log</span>(<span class="dv">2</span> <span class="sc">*</span> pi) <span class="sc">/</span> <span class="dv">2</span>,</span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a>  parameters, <span class="at">function.arg =</span> <span class="fu">c</span>(<span class="st">&quot;x&quot;</span>, parameters)</span>
+<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a>cdf_gradient <span class="ot">&lt;-</span> <span class="cf">function</span>(theta, x) {</span>
+<span id="cb6-13"><a href="#cb6-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">attr</span>(<span class="fu">cdf_with_gradient</span>(<span class="fu">as.numeric</span>(x), theta[<span class="dv">1</span>], theta[<span class="dv">2</span>]), <span class="st">&quot;gradient&quot;</span>)</span>
+<span id="cb6-14"><a href="#cb6-14" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb6-15"><a href="#cb6-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-16"><a href="#cb6-16" aria-hidden="true" tabindex="-1"></a>score <span class="ot">&lt;-</span> <span class="cf">function</span>(theta, x) {</span>
+<span id="cb6-17"><a href="#cb6-17" aria-hidden="true" tabindex="-1"></a>  <span class="fu">attr</span>(<span class="fu">log_density_with_gradient</span>(<span class="fu">as.numeric</span>(x), theta[<span class="dv">1</span>], theta[<span class="dv">2</span>]), <span class="st">&quot;gradient&quot;</span>)</span>
+<span id="cb6-18"><a href="#cb6-18" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb6-19"><a href="#cb6-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-20"><a href="#cb6-20" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">456</span>)</span>
+<span id="cb6-21"><a href="#cb6-21" aria-hidden="true" tabindex="-1"></a>fit_analytic <span class="ot">&lt;-</span> <span class="fu">gof.test</span>(</span>
+<span id="cb6-22"><a href="#cb6-22" aria-hidden="true" tabindex="-1"></a>  x, <span class="st">&quot;lnorm&quot;</span>, <span class="at">nsim =</span> <span class="dv">199</span>, <span class="at">start =</span> start,</span>
+<span id="cb6-23"><a href="#cb6-23" aria-hidden="true" tabindex="-1"></a>  <span class="at">derCdfWrtPar =</span> cdf_gradient, <span class="at">derLogPdfWrtPar =</span> score</span>
+<span id="cb6-24"><a href="#cb6-24" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb6-25"><a href="#cb6-25" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-26"><a href="#cb6-26" aria-hidden="true" tabindex="-1"></a><span class="fu">rbind</span>(<span class="at">numerical =</span> fit_mult<span class="sc">$</span>p.value, <span class="at">analytical =</span> fit_analytic<span class="sc">$</span>p.value)</span></code></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>               ks    cvm    ksa   cvma
+numerical  0.4275 0.8525 0.4075 0.7425
+analytical 0.4275 0.8525 0.4075 0.7425</code></pre>
+</div>
+<div class="sourceCode cell-code" id="cb8"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="fu">max</span>(<span class="fu">abs</span>(fit_mult<span class="sc">$</span>stat.sim <span class="sc">-</span> fit_analytic<span class="sc">$</span>stat.sim))</span></code></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 1.333836e-11</code></pre>
+</div>
+</div>
+<p>Resetting the seed uses the same multiplier draws in both fits. Comparing the simulated statistics directly shows how closely the two derivative methods agree, even when the discrete bootstrap p-values coincide.</p>
+<h2 id="run-the-multiplier-bootstrap-with-rtmb-derivatives">Run the multiplier bootstrap with RTMB derivatives</h2>
+<p>With RTMB installed, <code>RTMB::MakeTape()</code> records the operations that compute the CDF or log-density at fixed evaluation points. Its <code>jacobian()</code> method then differentiates those outputs with respect to the fitted parameters. Use <code>RTMB::pnorm()</code> inside the tape so that RTMB can differentiate the standard normal CDF. <a href="https://CRAN.R-project.org/package=RTMB">RTMB on CRAN</a></p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb10"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>cdf_gradient_rtmb <span class="ot">&lt;-</span> <span class="cf">function</span>(theta, points) {</span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>  log_points <span class="ot">&lt;-</span> <span class="fu">log</span>(<span class="fu">as.numeric</span>(points))</span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>  tape <span class="ot">&lt;-</span> RTMB<span class="sc">::</span><span class="fu">MakeTape</span>(<span class="cf">function</span>(par) {</span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>    RTMB<span class="sc">::</span><span class="fu">pnorm</span>((log_points <span class="sc">-</span> par[<span class="dv">1</span>]) <span class="sc">/</span> par[<span class="dv">2</span>])</span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a>  }, theta)</span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a>  tape<span class="sc">$</span><span class="fu">jacobian</span>(theta)</span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1"></a>score_rtmb <span class="ot">&lt;-</span> <span class="cf">function</span>(theta, points) {</span>
+<span id="cb10-10"><a href="#cb10-10" aria-hidden="true" tabindex="-1"></a>  log_points <span class="ot">&lt;-</span> <span class="fu">log</span>(<span class="fu">as.numeric</span>(points))</span>
+<span id="cb10-11"><a href="#cb10-11" aria-hidden="true" tabindex="-1"></a>  tape <span class="ot">&lt;-</span> RTMB<span class="sc">::</span><span class="fu">MakeTape</span>(<span class="cf">function</span>(par) {</span>
+<span id="cb10-12"><a href="#cb10-12" aria-hidden="true" tabindex="-1"></a>    z <span class="ot">&lt;-</span> (log_points <span class="sc">-</span> par[<span class="dv">1</span>]) <span class="sc">/</span> par[<span class="dv">2</span>]</span>
+<span id="cb10-13"><a href="#cb10-13" aria-hidden="true" tabindex="-1"></a>    <span class="sc">-</span>z<span class="sc">^</span><span class="dv">2</span> <span class="sc">/</span> <span class="dv">2</span> <span class="sc">-</span> <span class="fu">log</span>(par[<span class="dv">2</span>]) <span class="sc">-</span> log_points <span class="sc">-</span> <span class="fu">log</span>(<span class="dv">2</span> <span class="sc">*</span> pi) <span class="sc">/</span> <span class="dv">2</span></span>
+<span id="cb10-14"><a href="#cb10-14" aria-hidden="true" tabindex="-1"></a>  }, theta)</span>
+<span id="cb10-15"><a href="#cb10-15" aria-hidden="true" tabindex="-1"></a>  tape<span class="sc">$</span><span class="fu">jacobian</span>(theta)</span>
+<span id="cb10-16"><a href="#cb10-16" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb10-17"><a href="#cb10-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-18"><a href="#cb10-18" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">456</span>)</span>
+<span id="cb10-19"><a href="#cb10-19" aria-hidden="true" tabindex="-1"></a>fit_rtmb <span class="ot">&lt;-</span> <span class="fu">gof.test</span>(</span>
+<span id="cb10-20"><a href="#cb10-20" aria-hidden="true" tabindex="-1"></a>  x, <span class="st">&quot;lnorm&quot;</span>, <span class="at">nsim =</span> <span class="dv">199</span>, <span class="at">start =</span> start,</span>
+<span id="cb10-21"><a href="#cb10-21" aria-hidden="true" tabindex="-1"></a>  <span class="at">derCdfWrtPar =</span> cdf_gradient_rtmb, <span class="at">derLogPdfWrtPar =</span> score_rtmb</span>
+<span id="cb10-22"><a href="#cb10-22" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb10-23"><a href="#cb10-23" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-24"><a href="#cb10-24" aria-hidden="true" tabindex="-1"></a><span class="fu">rbind</span>(<span class="at">deriv =</span> fit_analytic<span class="sc">$</span>p.value, <span class="at">RTMB =</span> fit_rtmb<span class="sc">$</span>p.value)</span></code></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>          ks    cvm    ksa   cvma
+deriv 0.4275 0.8525 0.4075 0.7425
+RTMB  0.4275 0.8525 0.4075 0.7425</code></pre>
+</div>
+<div class="sourceCode cell-code" id="cb12"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="fu">max</span>(<span class="fu">abs</span>(fit_analytic<span class="sc">$</span>stat.sim <span class="sc">-</span> fit_rtmb<span class="sc">$</span>stat.sim))</span></code></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 9.714451e-17</code></pre>
+</div>
+</div>
+<p>Each callback builds a tape for the evaluation points supplied by <code>gof.test()</code>. This lets the CDF callback evaluate derivatives at both the observations and the quantile grid. The results compare the RTMB and <code>stats::deriv()</code> runs using the same multiplier draws.</p>
+<h2 id="run-the-parametric-bootstrap">Run the parametric bootstrap</h2>
+<p>To compare the two resampling methods, set <code>simulation = &quot;pb&quot;</code>. The parametric bootstrap simulates samples from the fitted lognormal model and refits the model to each sample.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb14"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">789</span>)</span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>fit_pb <span class="ot">&lt;-</span> <span class="fu">gof.test</span>(x, <span class="st">&quot;lnorm&quot;</span>, <span class="at">nsim =</span> <span class="dv">199</span>, <span class="at">start =</span> start,</span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a>                   <span class="at">simulation =</span> <span class="st">&quot;pb&quot;</span>)</span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a>fit_pb<span class="sc">$</span>p.value</span></code></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>    ks    cvm    ksa   cvma 
+0.5675 0.8875 0.3975 0.7775 </code></pre>
+</div>
+</div>
+<p>For either bootstrap method, a small p-value indicates that the observed discrepancy is large relative to the simulated discrepancies. The two methods use different resampling schemes, so their p-values can differ. Choose the test statistic before inspecting the p-values. Increase <code>nsim</code> when Monte Carlo variability matters for the decision.</p>
+<h2 id="test-a-model-with-a-fixed-parameter">Test a model with a fixed parameter</h2>
+<p>To test a lognormal model with known <code>sdlog = 0.5</code>, pass <code>distr.args = list(sdlog = 0.5)</code> and include only <code>meanlog</code> in <code>start</code>. The fitted model and bootstrap samples then use the same fixed <code>sdlog</code>.</p>
+<p>See <code>help(&quot;gof.test&quot;, package = &quot;fgof&quot;)</code> for the available statistics, quantile grids, and optimizer controls.</p>
+<h2 id="references">References</h2>
+<div id="refs" class="references csl-bib-body hanging-indent" role="list">
+<div id="ref-kojadinovic2012goodness" class="csl-entry" role="listitem">
+Kojadinovic, Ivan, and Jun Yan. 2012. <span>“Goodness-of-Fit Testing Based on a Weighted Bootstrap: A Fast Large-Sample Alternative to the Parametric Bootstrap.”</span> <em>The Canadian Journal of Statistics</em> 40 (3): 480–500. <a href="https://doi.org/10.1002/cjs.11135">https://doi.org/10.1002/cjs.11135</a>.
+</div>
+<div id="ref-zeimbekakis2024misuses" class="csl-entry" role="listitem">
+Zeimbekakis, Anthony, Elizabeth D. Schifano, and Jun Yan. 2024. <span>“On Misuses of the <span>Kolmogorov–Smirnov</span> Test for One-Sample Goodness-of-Fit.”</span> <em>The American Statistician</em> 78 (4): 481–87. <a href="https://doi.org/10.1080/00031305.2024.2356095">https://doi.org/10.1080/00031305.2024.2356095</a>.
+</div>
+</div>
+
+
+
+
+
+</body></html>

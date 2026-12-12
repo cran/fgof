@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.10.18">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="author" content="Ivan Kojadinovic">
+<meta name="author" content="Jun Yan">
+
+<title>Bivariate Student t goodness-of-fit tests with the multiplier bootstrap</title>
+<style>
+
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+width: 0.8em;
+margin: 0 0.8em 0.2em -1em;  vertical-align: middle;
+}
+
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+{ counter-reset: source-line 0; }
+pre.numberSource code > span
+{ position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+{ content: counter(source-line);
+position: relative; left: -1em; text-align: right; vertical-align: baseline;
+border: none; display: inline-block;
+-webkit-touch-callout: none; -webkit-user-select: none;
+-khtml-user-select: none; -moz-user-select: none;
+-ms-user-select: none; user-select: none;
+padding: 0 4px; width: 4em;
+}
+pre.numberSource { margin-left: 3em; padding-left: 4px; }
+div.sourceCode
+{ }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+
+div.csl-bib-body { }
+div.csl-entry {
+clear: both;
+}
+.hanging-indent div.csl-entry {
+margin-left:2em;
+text-indent:-2em;
+}
+div.csl-left-margin {
+min-width:2em;
+float:left;
+}
+div.csl-right-inline {
+margin-left:2em;
+padding-left:1em;
+}
+div.csl-indent {
+margin-left: 2em;
+}</style>
+
+
+
+
+<style type="text/css">body {
+background-color: #fff;
+margin: 1em auto;
+max-width: 700px;
+overflow: visible;
+padding-left: 2em;
+padding-right: 2em;
+font-family: "Open Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+font-size: 14px;
+line-height: 1.35;
+}
+table {
+margin: 1em auto;
+border-width: 1px;
+border-color: #DDDDDD;
+border-style: outset;
+border-collapse: collapse;
+}
+table th {
+border-width: 2px;
+padding: 5px;
+border-style: inset;
+}
+table td {
+border-width: 1px;
+border-style: inset;
+line-height: 18px;
+padding: 5px 5px;
+}
+table, table th, table td {
+border-left-style: none;
+border-right-style: none;
+}
+table thead, table tr.even {
+background-color: #f7f7f7;
+}
+p {
+margin: 0.5em 0;
+}
+blockquote {
+background-color: #f6f6f6;
+padding: 0.25em 0.75em;
+}
+hr {
+border-style: solid;
+border: none;
+border-top: 1px solid #777;
+margin: 28px 0;
+}
+dl {
+margin-left: 0;
+}
+dl dd {
+margin-bottom: 13px;
+margin-left: 13px;
+}
+dl dt {
+font-weight: bold;
+}
+ul {
+margin-top: 0;
+}
+ul li {
+list-style: circle outside;
+}
+ul ul {
+margin-bottom: 0;
+}
+pre, code {
+background-color: #f7f7f7;
+border-radius: 3px;
+color: #333;
+white-space: pre-wrap; 
+}
+pre {
+border-radius: 3px;
+margin: 5px 0px 10px 0px;
+padding: 10px;
+}
+pre:not([class]) {
+background-color: #f7f7f7;
+}
+code {
+font-family: Consolas, Monaco, 'Courier New', monospace;
+font-size: 85%;
+}
+p > code, li > code {
+padding: 2px 0px;
+}
+div.figure {
+text-align: center;
+}
+img {
+background-color: #FFFFFF;
+padding: 2px;
+border: 1px solid #DDDDDD;
+border-radius: 3px;
+border: 1px solid #CCCCCC;
+margin: 0 5px;
+}
+h1 {
+margin-top: 0;
+font-size: 35px;
+line-height: 40px;
+}
+h2 {
+border-bottom: 4px solid #f7f7f7;
+padding-top: 10px;
+padding-bottom: 2px;
+font-size: 145%;
+}
+h3 {
+border-bottom: 2px solid #f7f7f7;
+padding-top: 10px;
+font-size: 120%;
+}
+h4 {
+border-bottom: 1px solid #f7f7f7;
+margin-left: 8px;
+font-size: 105%;
+}
+h5, h6 {
+border-bottom: 1px solid #ccc;
+font-size: 105%;
+}
+a {
+color: #0033dd;
+text-decoration: none;
+}
+a:hover {
+color: #6666ff; }
+a:visited {
+color: #800080; }
+a:visited:hover {
+color: #BB00BB; }
+a[href^="http:"] {
+text-decoration: underline; }
+a[href^="https:"] {
+text-decoration: underline; }
+</style>
+</head>
+
+<body>
+
+
+<header id="title-block-header">
+<h1 class="title">Bivariate Student t goodness-of-fit tests with the multiplier bootstrap</h1>
+<p class="author">Ivan Kojadinovic</p>
+<p class="author">Jun Yan</p>
+
+</header>
+
+
+<p>The <code>fgof</code> package provides goodness-of-fit tests for continuous distributions with parameters estimated from the data. Its <code>gof.test()</code> function compares the empirical cumulative distribution function (CDF) with the fitted CDF. It uses the multiplier bootstrap by default (<code>simulation = &quot;mult&quot;</code>) and also supports the parametric bootstrap (<code>simulation = &quot;pb&quot;</code>) <span class="citation" data-cites="kojadinovic2012goodness">(Kojadinovic and Yan 2012)</span>.</p>
+<p>In this vignette, we use the multiplier bootstrap to test whether independent pairs follow a bivariate Student <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math> distribution. We fix the degrees of freedom at five and estimate two location parameters, two diagonal dispersion entries, and one correlation. See the <a href="univariate.html">univariate vignette</a> for an introduction to the bootstrap procedures and p-values.</p>
+<h2 id="simulate-paired-observations">Simulate paired observations</h2>
+<p>We generate 100 independent pairs from the model under test. The two coordinates within each pair can be dependent. Each row of <code>x</code> holds one pair, and each column corresponds to one coordinate.</p>
+<p>Let <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>v</mi><mn>1</mn></msub><annotation encoding="application/x-tex">v_1</annotation></semantics></math> and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>v</mi><mn>2</mn></msub><annotation encoding="application/x-tex">v_2</annotation></semantics></math> denote the diagonal entries of the dispersion matrix. The off-diagonal entry is <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ρ</mi><msqrt><mrow><msub><mi>v</mi><mn>1</mn></msub><msub><mi>v</mi><mn>2</mn></msub></mrow></msqrt></mrow><annotation encoding="application/x-tex">\rho\sqrt{v_1v_2}</annotation></semantics></math>, where <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ρ</mi><annotation encoding="application/x-tex">\rho</annotation></semantics></math> is the correlation. With <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ν</mi><mo>=</mo><mn>5</mn></mrow><annotation encoding="application/x-tex">\nu = 5</annotation></semantics></math> degrees of freedom, the covariance matrix is <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ν</mi><mi>/</mi><mo stretchy="false" form="prefix">(</mo><mi>ν</mi><mo>−</mo><mn>2</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\nu/(\nu - 2)</annotation></semantics></math> times the dispersion matrix.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(fgof)</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">123</span>)</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>df <span class="ot">&lt;-</span> <span class="dv">5</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>location <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">1</span>)</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>dispersion <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="fu">c</span>(<span class="dv">1</span>, <span class="fl">0.6</span>, <span class="fl">0.6</span>, <span class="dv">2</span>), <span class="at">nrow =</span> <span class="dv">2</span>)</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>x <span class="ot">&lt;-</span> mvtnorm<span class="sc">::</span><span class="fu">rmvt</span>(<span class="dv">100</span>, <span class="at">sigma =</span> dispersion, <span class="at">df =</span> df,</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>                  <span class="at">delta =</span> location, <span class="at">type =</span> <span class="st">&quot;shifted&quot;</span>)</span></code></pre></div>
+</div>
+<h2 id="supply-the-analytical-derivatives">Supply the analytical derivatives</h2>
+<p>The multiplier bootstrap uses the derivative of the joint CDF and the derivative of the log-density, also called the score. Together they account for the effect of estimating parameters on the fitted CDF. Each callback takes the parameter vector and a matrix of evaluation points. It returns one row per point and one column per estimated parameter in the order <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><msub><mi>μ</mi><mn>1</mn></msub><mo>,</mo><msub><mi>μ</mi><mn>2</mn></msub><mo>,</mo><msub><mi>v</mi><mn>1</mn></msub><mo>,</mo><msub><mi>v</mi><mn>2</mn></msub><mo>,</mo><mi>ρ</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(\mu_1, \mu_2, v_1, v_2, \rho)</annotation></semantics></math>.</p>
+<p>The callbacks below use the analytical derivatives for the Student <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math> model with fixed degrees of freedom described by <span class="citation" data-cites="kojadinovic2012goodness">Kojadinovic and Yan (2012)</span>. They call internal <code>fgof</code> helpers through <code>:::</code> and use the same fixed degrees of freedom as the distribution wrappers.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>cdf_gradient <span class="ot">&lt;-</span> <span class="cf">function</span>(theta, points) {</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>  fgof<span class="sc">:::</span><span class="fu">gradCdfT</span>(theta, points, <span class="at">df =</span> df)</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>score <span class="ot">&lt;-</span> <span class="cf">function</span>(theta, points) {</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>  fgof<span class="sc">:::</span><span class="fu">gradLogPdfT</span>(theta, points, <span class="at">df =</span> df)</span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div>
+</div>
+<h2 id="fit-the-model-with-analytical-derivatives">Fit the model with analytical derivatives</h2>
+<p>Use the internal <code>&quot;mymvt&quot;</code> distribution wrappers with <code>dispstr = &quot;un&quot;</code> for unrestricted correlation. Pass the fixed <code>df</code> in <code>distr.args</code> and the starting values for the five estimated parameters in <code>start</code>. The optimizer bounds keep the diagonal dispersion entries positive and the correlation inside <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mi>−</mi><mn>1</mn><mo>,</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(-1, 1)</annotation></semantics></math>. In two dimensions, these conditions ensure a positive definite dispersion matrix.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>start <span class="ot">&lt;-</span> <span class="fu">list</span>(<span class="at">param =</span> <span class="fu">c</span>(<span class="fu">mean</span>(x[, <span class="dv">1</span>]), <span class="fu">mean</span>(x[, <span class="dv">2</span>]), <span class="dv">1</span>, <span class="dv">1</span>, <span class="dv">0</span>))</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">456</span>)</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>fit <span class="ot">&lt;-</span> <span class="fu">gof.test</span>(</span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>  x, <span class="st">&quot;mymvt&quot;</span>, <span class="at">nsim =</span> <span class="dv">199</span>, <span class="at">start =</span> start, <span class="at">simulation =</span> <span class="st">&quot;mult&quot;</span>,</span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">derCdfWrtPar =</span> cdf_gradient, <span class="at">derLogPdfWrtPar =</span> score,</span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">distr.args =</span> <span class="fu">list</span>(<span class="at">df =</span> df, <span class="at">dispstr =</span> <span class="st">&quot;un&quot;</span>),</span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>  <span class="at">optim.args =</span> <span class="fu">list</span>(<span class="at">lower =</span> <span class="fu">c</span>(<span class="sc">-</span><span class="cn">Inf</span>, <span class="sc">-</span><span class="cn">Inf</span>, <span class="fl">1e-4</span>, <span class="fl">1e-4</span>, <span class="sc">-</span><span class="fl">0.999</span>),</span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>                    <span class="at">upper =</span> <span class="fu">c</span>(<span class="cn">Inf</span>, <span class="cn">Inf</span>, <span class="cn">Inf</span>, <span class="cn">Inf</span>, <span class="fl">0.999</span>))</span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a><span class="fu">setNames</span>(fit<span class="sc">$</span>estimate, <span class="fu">c</span>(<span class="st">&quot;mu1&quot;</span>, <span class="st">&quot;mu2&quot;</span>, <span class="st">&quot;v1&quot;</span>, <span class="st">&quot;v2&quot;</span>, <span class="st">&quot;rho&quot;</span>))</span></code></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>       mu1        mu2         v1         v2        rho 
+0.01562816 0.88137015 0.78469579 1.79831115 0.27510693 </code></pre>
+</div>
+<div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">rbind</span>(<span class="at">statistic =</span> fit<span class="sc">$</span>statistic, <span class="at">p.value =</span> fit<span class="sc">$</span>p.value)</span></code></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>                 ksa       cvma
+statistic 0.05056956 0.05481997
+p.value   0.83250000 0.51250000</code></pre>
+</div>
+</div>
+<h2 id="interpret-the-test-statistics">Interpret the test statistics</h2>
+<p>For a point <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mi>a</mi><mo>,</mo><mi>b</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(a, b)</annotation></semantics></math>, the joint CDF gives the probability that the first coordinate is at most <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>a</mi><annotation encoding="application/x-tex">a</annotation></semantics></math> and the second is at most <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>b</mi><annotation encoding="application/x-tex">b</annotation></semantics></math>. The test compares this fitted probability with the observed fraction of pairs satisfying both inequalities. By default, the multivariate test evaluates the discrepancies at the observed pairs. The observation-based Kolmogorov–Smirnov statistic <code>ksa</code> uses the largest absolute discrepancy. The observation-based Cramér–von Mises statistic <code>cvma</code> sums the squared discrepancies.</p>
+<p>The <code>ksa</code> p-value is about 0.83. At the 5% level, this test gives insufficient evidence against the bivariate Student <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math> model with five degrees of freedom.</p>
+<h2 id="compare-with-numerical-derivatives">Compare with numerical derivatives</h2>
+<p>To obtain numerical derivatives for the same model, use <code>numDeriv::jacobian()</code> on the CDF and log-density. Each Jacobian has the same row and column order as its analytical counterpart. As in the analytical callbacks, the degrees of freedom stay fixed.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>cdf_gradient_num <span class="ot">&lt;-</span> <span class="cf">function</span>(theta, points) {</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>  numDeriv<span class="sc">::</span><span class="fu">jacobian</span>(<span class="cf">function</span>(par) {</span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>    fgof<span class="sc">:::</span><span class="fu">pmymvt</span>(points, par, <span class="at">dispstr =</span> <span class="st">&quot;un&quot;</span>, <span class="at">df =</span> df)</span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>  }, theta)</span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>score_num <span class="ot">&lt;-</span> <span class="cf">function</span>(theta, points) {</span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a>  numDeriv<span class="sc">::</span><span class="fu">jacobian</span>(<span class="cf">function</span>(par) {</span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a>    fgof<span class="sc">:::</span><span class="fu">dmymvt</span>(points, par, <span class="at">dispstr =</span> <span class="st">&quot;un&quot;</span>, <span class="at">df =</span> df, <span class="at">log =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a>  }, theta)</span>
+<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb7-12"><a href="#cb7-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-13"><a href="#cb7-13" aria-hidden="true" tabindex="-1"></a>theta <span class="ot">&lt;-</span> fit<span class="sc">$</span>estimate</span>
+<span id="cb7-14"><a href="#cb7-14" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="at">cdf =</span> <span class="fu">max</span>(<span class="fu">abs</span>(<span class="fu">cdf_gradient_num</span>(theta, x) <span class="sc">-</span> <span class="fu">cdf_gradient</span>(theta, x))),</span>
+<span id="cb7-15"><a href="#cb7-15" aria-hidden="true" tabindex="-1"></a>  <span class="at">score =</span> <span class="fu">max</span>(<span class="fu">abs</span>(<span class="fu">score_num</span>(theta, x) <span class="sc">-</span> <span class="fu">score</span>(theta, x))))</span></code></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>         cdf        score 
+5.713276e-10 5.671219e-09 </code></pre>
+</div>
+</div>
+<p>Use the numerical callbacks in a second test and reset the seed to use the same multiplier draws as in the analytical run.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb9"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">456</span>)</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>fit_num <span class="ot">&lt;-</span> <span class="fu">gof.test</span>(</span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>  x, <span class="st">&quot;mymvt&quot;</span>, <span class="at">nsim =</span> <span class="dv">199</span>, <span class="at">start =</span> start, <span class="at">simulation =</span> <span class="st">&quot;mult&quot;</span>,</span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">derCdfWrtPar =</span> cdf_gradient_num, <span class="at">derLogPdfWrtPar =</span> score_num,</span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">distr.args =</span> <span class="fu">list</span>(<span class="at">df =</span> df, <span class="at">dispstr =</span> <span class="st">&quot;un&quot;</span>),</span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">optim.args =</span> <span class="fu">list</span>(<span class="at">lower =</span> <span class="fu">c</span>(<span class="sc">-</span><span class="cn">Inf</span>, <span class="sc">-</span><span class="cn">Inf</span>, <span class="fl">1e-4</span>, <span class="fl">1e-4</span>, <span class="sc">-</span><span class="fl">0.999</span>),</span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a>                    <span class="at">upper =</span> <span class="fu">c</span>(<span class="cn">Inf</span>, <span class="cn">Inf</span>, <span class="cn">Inf</span>, <span class="cn">Inf</span>, <span class="fl">0.999</span>))</span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a><span class="fu">rbind</span>(<span class="at">analytical =</span> fit<span class="sc">$</span>p.value, <span class="at">numerical =</span> fit_num<span class="sc">$</span>p.value)</span></code></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>              ksa   cvma
+analytical 0.8325 0.5125
+numerical  0.8325 0.5125</code></pre>
+</div>
+<div class="sourceCode cell-code" id="cb11"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="fu">max</span>(<span class="fu">abs</span>(fit<span class="sc">$</span>stat.sim <span class="sc">-</span> fit_num<span class="sc">$</span>stat.sim))</span></code></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 1.890993e-10</code></pre>
+</div>
+</div>
+<p>The p-value table compares the two runs. The maximum absolute difference between the simulated statistics gives a finer comparison when the p-values coincide.</p>
+<h2 id="references">References</h2>
+<div id="refs" class="references csl-bib-body hanging-indent" role="list">
+<div id="ref-kojadinovic2012goodness" class="csl-entry" role="listitem">
+Kojadinovic, Ivan, and Jun Yan. 2012. <span>“Goodness-of-Fit Testing Based on a Weighted Bootstrap: A Fast Large-Sample Alternative to the Parametric Bootstrap.”</span> <em>The Canadian Journal of Statistics</em> 40 (3): 480–500. <a href="https://doi.org/10.1002/cjs.11135">https://doi.org/10.1002/cjs.11135</a>.
+</div>
+</div>
+
+
+
+
+
+</body></html>
